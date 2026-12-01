@@ -13,22 +13,33 @@ jobs:
       - name: Check out
         uses: actions/checkout@v7
 
+      - name: Set up Node environment
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
       - name: Set up Python environment
-        uses: ./.github/actions/setup-uv-env
+        uses: taradix/.github/actions/setup-uv-env@684c4bf00077a5854e716f6bc94a57bd68928c17 # v2
         with:
           extras: check
-          python-version: "3.15"
           working-directory: dyndns
 
       - name: Run check target
         run: make check
 
+  images:
+    permissions:
+      contents: read
+      packages: write
+    uses: taradix/.github/.github/workflows/build-images.yml@684c4bf00077a5854e716f6bc94a57bd68928c17 # v2
+
+  # Tests the images build-images pushed for the commit (IMAGE_TAG),
+  # without compose.dev.yml.
   dyndns-test:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ['3.13', '3.14', '3.15']
-      fail-fast: false
+    needs: images
+    env:
+      IMAGE_TAG: ${{ github.sha }}
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -36,12 +47,33 @@ jobs:
           submodules: true
 
       - name: Set up Python environment
-        uses: ./.github/actions/setup-uv-env
+        uses: taradix/.github/actions/setup-uv-env@684c4bf00077a5854e716f6bc94a57bd68928c17 # v2
         with:
           extras: test
-          python-version: ${{ matrix.python-version }}
           working-directory: dyndns
 
       - name: Run dyndns test target
         working-directory: dyndns
         run: make test
+
+  frontend-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Node environment
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      # No coverage: the frontend doesn't depend on @vitest/coverage-v8.
+      - name: Run test target
+        working-directory: frontend
+        run: make test
+
+  server-deploy:
+    if: github.event_name == 'push'
+    needs: [check, dyndns-test, frontend-test]
+    uses: ./.github/workflows/server-deploy.yml
+    secrets: inherit
