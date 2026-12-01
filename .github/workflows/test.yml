@@ -67,16 +67,10 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - name: Run coverage target
+      # No coverage: the frontend doesn't depend on @vitest/coverage-v8.
+      - name: Run test target
         working-directory: frontend
-        run: make coverage
-
-      - name: Upload HTML report on failure
-        uses: actions/upload-artifact@v7
-        with:
-          name: frontend-report
-          path: frontend/coverage
-        if: ${{ failure() }}
+        run: make test
 
   server-deploy:
     if: github.event_name == 'push'
