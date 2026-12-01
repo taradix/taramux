@@ -1,10 +1,11 @@
 """Service fixtures."""
 
+import os
 import ssl
 from http.client import HTTPSConnection
 
 import pytest
-from pytest_xdocker.compose import ComposeServer, find_compose_files
+from pytest_xdocker.compose import ComposeServer
 
 
 @pytest.fixture(scope="session")
@@ -32,12 +33,22 @@ def env_file(env_vars, request):
 
 
 @pytest.fixture(scope="session")
-def nginx_service(env_file, process, request):
+def compose_files(request):
+    """Compose files built from source, or for the prebuilt images tagged IMAGE_TAG."""
+    root = request.config.rootpath.parent
+    names = ["compose.yml", "compose.test.yml"]
+    if not os.environ.get("IMAGE_TAG"):
+        names.append("compose.dev.yml")
+    return [root / name for name in names]
+
+
+@pytest.fixture(scope="session")
+def nginx_service(compose_files, env_file, process):
     """Nginx service fixture."""
     server = ComposeServer(
         "start worker process",
         env_file=env_file,
-        compose_files=find_compose_files(request.config.rootdir),
+        compose_files=compose_files,
         process=process,
     )
     with server.run("nginx") as service:

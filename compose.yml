@@ -3,7 +3,7 @@ include:
   - path: ./taracert/compose.yml
 services:
   dyndns:
-    build: dyndns
+    image: ghcr.io/taradix/taramux-dyndns:${IMAGE_TAG:-dev}
     volumes:
       - ./dyndns/settings.txt:/settings.txt
     networks:
@@ -13,7 +13,7 @@ services:
     restart: always
 
   frontend:
-    build: frontend
+    image: ghcr.io/taradix/taramux-frontend:${IMAGE_TAG:-dev}
     networks:
       default:
         ipv4_address: ${IPV4_NETWORK:-172.22.1}.240
