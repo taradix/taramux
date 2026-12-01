@@ -6,7 +6,7 @@ import time
 from pytest_xdocker.docker import docker
 
 
-def test_dyndns(compose_files, tmp_path):
+def test_dyndns(compose_files, env_file, tmp_path):
     """The dyndns service should do nothing when records are up to date."""
     settings = tmp_path / "test-settings.txt"
     settings.write_text(
@@ -23,12 +23,11 @@ def test_dyndns(compose_files, tmp_path):
         }),
         encoding="ascii",
     )
-    compose = docker.compose()
+    compose = docker.compose().with_env_file(env_file)
     for file in compose_files:
         compose = compose.with_file(file)
     output = (
         compose
-        .with_project_name("test")
         .run("dyndns")
         .with_build()
         .with_remove()
