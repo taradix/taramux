@@ -9,22 +9,25 @@ networks:
     driver_opts: !reset {}
   lesjardinsdudore:
     external: false
-    name: !reset null
+    name: !reset "null"
   taralists:
     external: false
-    name: !reset null
+    name: !reset "null"
   taramail:
     external: false
-    name: !reset null
+    name: !reset "null"
   taramdj:
     external: false
-    name: !reset null
+    name: !reset "null"
   tarameteo:
     external: false
-    name: !reset null
+    name: !reset "null"
+  taramid:
+    external: false
+    name: !reset "null"
   taramonit:
     external: false
-    name: !reset null
+    name: !reset "null"
   tarawiki:
     external: false
-    name: !reset null
+    name: !reset "null"
