@@ -1,0 +1,47 @@
+# Production overrides of compose.yml: the project, its fixed network and
+# the sibling projects' networks. The server's .env enables them for every
+# docker compose command, make deploy included:
+#
+#   COMPOSE_FILE=compose.yml:compose.prod.yml
+name: taramux
+
+services:
+  frontend:
+    networks:
+      default:
+        ipv4_address: ${IPV4_NETWORK:-172.22.1}.240
+
+networks:
+  default:
+    driver_opts:
+      com.docker.network.bridge.name: br-taramux
+    enable_ipv6: true
+    ipam:
+      driver: default
+      config:
+        - subnet: ${IPV4_NETWORK:-172.22.1}.0/24
+        - subnet: ${IPV6_NETWORK:-fd4d:6169:6c63:6f78::/64}
+  lesjardinsdudore:
+    external: true
+    name: lesjardinsdudore_default
+  taralists:
+    external: true
+    name: taralists_default
+  taramail:
+    external: true
+    name: taramail_default
+  taramdj:
+    external: true
+    name: taramdj_default
+  tarameteo:
+    external: true
+    name: tarameteo_default
+  taramid:
+    external: true
+    name: taramid_default
+  taramonit:
+    external: true
+    name: taramonit_default
+  tarawiki:
+    external: true
+    name: tarawiki_default

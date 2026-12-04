@@ -1,9 +1,13 @@
-name: taramux
+# Safe anywhere: development and tests use this file alone, building the
+# images from source. Production adds its overrides with COMPOSE_FILE in
+# its .env.
+name: taramux-dev
 include:
   - path: ./taracert/compose.yml
 services:
   dyndns:
     image: ghcr.io/taradix/taramux-dyndns:${IMAGE_TAG:-dev}
+    build: dyndns
     volumes:
       - ./dyndns/settings.txt:/settings.txt
     networks:
@@ -14,9 +18,9 @@ services:
 
   frontend:
     image: ghcr.io/taradix/taramux-frontend:${IMAGE_TAG:-dev}
+    build: frontend
     networks:
       default:
-        ipv4_address: ${IPV4_NETWORK:-172.22.1}.240
         aliases:
           - taramux-frontend
     restart: always
@@ -94,38 +98,14 @@ services:
 networks:
   default:
     driver: bridge
-    driver_opts:
-      com.docker.network.bridge.name: br-taramux
-    enable_ipv6: true
-    ipam:
-      driver: default
-      config:
-        - subnet: ${IPV4_NETWORK:-172.22.1}.0/24
-        - subnet: ${IPV6_NETWORK:-fd4d:6169:6c63:6f78::/64}
   lesjardinsdudore:
-    external: true
-    name: lesjardinsdudore_default
   taralists:
-    external: true
-    name: taralists_default
   taramail:
-    external: true
-    name: taramail_default
   taramdj:
-    external: true
-    name: taramdj_default
   tarameteo:
-    external: true
-    name: tarameteo_default
   taramid:
-    external: true
-    name: taramid_default
   taramonit:
-    external: true
-    name: taramonit_default
   tarawiki:
-    external: true
-    name: tarawiki_default
 
 volumes:
   prometheus-data:
