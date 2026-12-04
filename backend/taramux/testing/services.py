@@ -1,4 +1,4 @@
-"""Service fixtures."""
+"""Service fixtures for the compose services."""
 
 import os
 import ssl
