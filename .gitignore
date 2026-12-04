@@ -14,3 +14,6 @@ node_modules/
 
 # Test processes
 .xprocess/
+
+# Downloaded tools, like taramatic
+.bin/
