@@ -5,7 +5,7 @@ import ssl
 from http.client import HTTPSConnection
 
 import pytest
-from pytest_xdocker.compose import ComposeServer
+from pytest_xdocker.compose import ComposeServer, PullPolicy
 
 
 @pytest.fixture(scope="session")
@@ -13,8 +13,7 @@ def env_vars():
     """Environment variables for the services."""
     return {
         "SERVER_HOSTNAME": "test.local",
-        "IPV4_NETWORK": "172.22.250",
-        "IPV6_NETWORK": "fd4d:6169:6c63:7465::/64",
+        "CERT_SELF_SIGNED": "1",
     }
 
 
@@ -34,21 +33,20 @@ def env_file(env_vars, request):
 
 @pytest.fixture(scope="session")
 def compose_files(request):
-    """Compose files built from source, or for the prebuilt images tagged IMAGE_TAG."""
-    root = request.config.rootpath.parent
-    names = ["compose.yml", "compose.test.yml"]
-    if not os.environ.get("IMAGE_TAG"):
-        names.append("compose.dev.yml")
-    return [root / name for name in names]
+    """Compose files, built from source or for the prebuilt images tagged IMAGE_TAG."""
+    return [request.config.rootpath.parent / "compose.yml"]
 
 
 @pytest.fixture(scope="session")
 def nginx_service(compose_files, env_file, process):
     """Nginx service fixture."""
+    image_tag = os.environ.get("IMAGE_TAG")
     server = ComposeServer(
         "start worker process",
         env_file=env_file,
         compose_files=compose_files,
+        build=not image_tag,
+        pull=PullPolicy.MISSING if image_tag else None,
         process=process,
     )
     with server.run("nginx") as service:

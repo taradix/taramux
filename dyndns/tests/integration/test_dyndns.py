@@ -1,6 +1,7 @@
 """Integration tests for the dyndns service."""
 
 import json
+import os
 import time
 
 from pytest_xdocker.docker import docker
@@ -26,10 +27,11 @@ def test_dyndns(compose_files, env_file, tmp_path):
     compose = docker.compose().with_env_file(env_file)
     for file in compose_files:
         compose = compose.with_file(file)
+    run = compose.run("dyndns")
+    if not os.environ.get("IMAGE_TAG"):
+        run = run.with_build()
     output = (
-        compose
-        .run("dyndns")
-        .with_build()
+        run
         .with_remove()
         .with_volume(
             settings,
