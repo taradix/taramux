@@ -3,12 +3,20 @@
     "title": "taram.ca",
     "description": "A portal to the services running under taram.ca."
   },
+  "auth": {
+    "signIn": "Sign in",
+    "logout": "Log out"
+  },
   "services": {
     "heading": "Services",
     "count": "{{count}} online destinations",
     "count_one": "{{count}} online destination",
     "count_other": "{{count}} online destinations",
-    "open": "Open"
+    "open": "Open",
+    "access": {
+      "sign-in": "Sign in to access",
+      "denied": "No access"
+    }
   },
   "service": {
     "chat": {

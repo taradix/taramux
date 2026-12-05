@@ -2,7 +2,16 @@ export type Service = {
   id: string;
   href: string;
   code?: string;
+  groups?: string[];
 };
+
+export type Access = "open" | "sign-in" | "denied";
+
+export function getAccess(service: Service, groups: string[] | null): Access {
+  if (!service.groups) return "open";
+  if (!groups) return "sign-in";
+  return service.groups.some((group) => groups.includes(group)) ? "open" : "denied";
+}
 
 export const services: Service[] = [
   {
@@ -19,6 +28,7 @@ export const services: Service[] = [
     id: "mail",
     href: "https://mail.taram.ca",
     code: "https://github.com/taradix/taramail",
+    groups: ["mail", "mail-admin"],
   },
   {
     id: "meteo",

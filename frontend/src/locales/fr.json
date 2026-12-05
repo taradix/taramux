@@ -3,11 +3,19 @@
     "title": "taram.ca",
     "description": "Portail vers les services sous taram.ca."
   },
+  "auth": {
+    "signIn": "Se connecter",
+    "logout": "Se déconnecter"
+  },
   "services": {
     "heading": "Services",
     "count_one": "{{count}} destination en ligne",
     "count_other": "{{count}} destinations en ligne",
-    "open": "Ouvrir"
+    "open": "Ouvrir",
+    "access": {
+      "sign-in": "Connectez-vous pour y accéder",
+      "denied": "Aucun accès"
+    }
   },
   "service": {
     "chat": {
