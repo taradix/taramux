@@ -22,14 +22,14 @@ jobs:
         uses: taradix/.github/actions/setup-uv-env@9724bc9d04b8a11088c35730ea407fe5d7b2f630 # v2
         with:
           extras: check
-          working-directory: dyndns
+          working-directory: backend
 
       - name: Run check target
         run: make check
 
   # Builds the images, runs the tests against them, and on main pushes those
   # same images as candidates for promote.
-  dyndns-test:
+  backend-test:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -49,10 +49,10 @@ jobs:
         uses: taradix/.github/actions/setup-uv-env@9724bc9d04b8a11088c35730ea407fe5d7b2f630 # v2
         with:
           extras: test
-          working-directory: dyndns
+          working-directory: backend
 
-      - name: Run dyndns test target
-        working-directory: dyndns
+      - name: Run backend test target
+        working-directory: backend
         run: make test
 
       - name: Push images
@@ -80,7 +80,7 @@ jobs:
   # deletes them after 30 days, GitHub's re-run window.
   promote:
     if: github.event_name == 'push'
-    needs: [check, dyndns-test, frontend-test]
+    needs: [check, backend-test, frontend-test]
     permissions:
       contents: read
       packages: write
@@ -90,6 +90,6 @@ jobs:
 
   server-deploy:
     if: github.event_name == 'push'
-    needs: [check, dyndns-test, frontend-test, promote]
+    needs: [check, backend-test, frontend-test, promote]
     uses: ./.github/workflows/server-deploy.yml
     secrets: inherit

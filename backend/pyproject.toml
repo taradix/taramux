@@ -6,7 +6,6 @@ authors = [
     {name = "Marc Tardif", email = "marc@taram.ca"},
 ]
 readme = "README.rst"
-repository = "https://github.com/taradix/taramux"
 requires-python = ">=3.15,<4.0"
 dependencies = []
 
@@ -18,13 +17,25 @@ test = [
 ]
 
 check = [
-  "ruff>=0.14.0,<1.0.0",
+  "ruff>=0.15.0,<1.0.0",
 ]
+
+[project.entry-points."pytest11"]
+taramux-services = "taramux.testing.services"
+
+[project.urls]
+Repository = "https://github.com/taradix/taramux"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
 [tool.ruff]
 target-version = "py313"
 line-length = 120
 fix = true
+
+[tool.ruff.lint]
 select = [
     # flake8-2020
     "YTT",
@@ -68,7 +79,7 @@ ignore = [
     "TRY003",
 ]
 
-[tool.ruff.per-file-ignores]
+[tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S106"]
 
 # Pytest options:
@@ -79,5 +90,6 @@ addopts = [
     "--doctest-glob=*.rst",
 ]
 testpaths = [
+    "taramux",
     "tests",
 ]

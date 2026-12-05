@@ -1,5 +1,5 @@
 ENV := .env
-SUBDIRS := dyndns frontend
+SUBDIRS := backend frontend
 TARGETS := setup check test coverage
 
 -include $(ENV)
