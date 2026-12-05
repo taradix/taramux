@@ -1,7 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import App from "./App";
+import { initAuth } from "./lib/auth";
 import { services } from "./services";
+
+vi.mock("./lib/auth", () => ({ initAuth: vi.fn().mockResolvedValue(null), login: vi.fn(), logout: vi.fn() }));
 
 describe("App", () => {
   it("renders the header with site title", () => {
@@ -47,5 +50,17 @@ describe("App", () => {
     const mainContainer = container.firstChild as HTMLElement;
     expect(mainContainer).toHaveClass("dark:bg-black");
     expect(mainContainer).toHaveClass("dark:text-zinc-100");
+  });
+
+  it("offers to sign in anonymous visitors", async () => {
+    render(<App />);
+    expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
+  });
+
+  it("opens mail to signed-in members of the mail group", async () => {
+    vi.mocked(initAuth).mockResolvedValueOnce({ name: "Ada Lovelace", groups: ["mail"] });
+    render(<App />);
+    expect(await screen.findByText("Ada Lovelace")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open Mail" })).toBeInTheDocument();
   });
 });

@@ -1,11 +1,19 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { services } from "./services";
+import { getAccess, services } from "./services";
 import { ServiceCard } from "./components/ServiceCard";
 import { LanguageToggle } from "./components/LanguageToggle";
+import { AuthButton } from "./components/AuthButton";
+import { initAuth, type User } from "./lib/auth";
 import backgroundImage from "./assets/taram.jpeg";
 
 export default function App() {
   const { t } = useTranslation();
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    initAuth().then(setUser).catch(console.error);
+  }, []);
 
   return (
     <div
@@ -21,7 +29,10 @@ export default function App() {
                 {t("header.description")}
               </p>
             </div>
-            <LanguageToggle />
+            <div className="flex items-center gap-2">
+              <AuthButton user={user} />
+              <LanguageToggle />
+            </div>
           </div>
         </div>
       </header>
@@ -36,7 +47,7 @@ export default function App() {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {services.map((s) => (
-            <ServiceCard key={s.id} service={s} />
+            <ServiceCard key={s.id} service={s} access={getAccess(s, user?.groups ?? null)} />
           ))}
         </div>
 
