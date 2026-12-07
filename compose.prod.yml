@@ -11,6 +11,27 @@ services:
       default:
         ipv4_address: ${IPV4_NETWORK:-172.22.1}.240
 
+  # Fixed on each backend network so the backends trust exactly this address
+  # with the PROXY protocol, in their NGINX_TRUSTED_PROXIES.
+  nginx:
+    networks:
+      lesjardinsdudore:
+        ipv4_address: 172.22.3.239
+      taralists:
+        ipv4_address: 172.22.6.239
+      taramail:
+        ipv4_address: 172.22.1.239
+      taramdj:
+        ipv4_address: 172.22.8.239
+      tarameteo:
+        ipv4_address: 172.22.7.239
+      taramid:
+        ipv4_address: 172.22.9.239
+      taramonit:
+        ipv4_address: 172.22.5.239
+      tarawiki:
+        ipv4_address: 172.22.4.239
+
 networks:
   default:
     driver_opts:
