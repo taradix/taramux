@@ -1,12 +1,11 @@
-Taram Demultiplexer
-===================
+TaraMux
+=======
 
-.. image:: https://github.com/taradix/taramux/workflows/test/badge.svg
-       :target: https://github.com/taradix/taramux/actions
-.. image:: https://github.com/taradix/taramux/workflows/deploy/badge.svg
-       :target: https://taram.ca
+.. image:: https://github.com/taradix/taramux/actions/workflows/test.yml/badge.svg
+   :target: https://github.com/taradix/taramux/actions/workflows/test.yml
+   :alt: Test
 
-Proxy requests for taram.ca and lesjardinsdudore.ca.
+Reverse proxy with dynamic DNS.
 
 Setup
 -----
@@ -16,6 +15,9 @@ Copy ``.env.example`` to ``.env`` and fill in the values:
 .. code-block:: text
 
     cp .env.example .env
+
+Issue the first certificate, as described in `taracert
+<https://github.com/taradix/taracert#first-certificate>`_.
 
 Deploy:
 
