@@ -37,7 +37,7 @@ services:
       - label=disable
 
   nginx:
-    image: nginx:1.31.10-alpine
+    image: nginx:1.31.11-alpine
     depends_on:
       certbot:
         condition: service_healthy
