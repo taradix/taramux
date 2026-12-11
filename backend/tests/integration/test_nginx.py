@@ -20,3 +20,33 @@ def test_nginx_proxies_frontend(nginx_client):
 
     assert response.status == 200
     assert "text/html" in response.headers["content-type"]
+
+
+def test_nginx_sets_hsts_with_preload(nginx_client):
+    """The nginx service should send a preload-eligible HSTS header."""
+    nginx_client.request("GET", "/")
+    response = nginx_client.getresponse()
+    response.read()
+
+    assert (
+        response.headers["strict-transport-security"]
+        == "max-age=31536000; includeSubDomains; preload"
+    )
+
+
+def test_nginx_sets_content_security_policy(nginx_client):
+    """The nginx service should send a Content-Security-Policy header."""
+    nginx_client.request("GET", "/")
+    response = nginx_client.getresponse()
+    response.read()
+
+    assert "default-src 'self'" in response.headers["content-security-policy"]
+
+
+def test_nginx_omits_deprecated_xss_protection(nginx_client):
+    """The nginx service should not send the deprecated X-XSS-Protection header."""
+    nginx_client.request("GET", "/")
+    response = nginx_client.getresponse()
+    response.read()
+
+    assert response.headers["x-xss-protection"] is None
