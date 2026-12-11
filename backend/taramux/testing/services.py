@@ -14,6 +14,7 @@ def env_vars():
     return {
         "SERVER_HOSTNAME": "test.local",
         "CERT_SELF_SIGNED": "1",
+        "CERT_RELOAD_INTERVAL": "1",
     }
 
 
