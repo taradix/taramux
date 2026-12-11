@@ -14,6 +14,7 @@ def env_vars():
     return {
         "SERVER_HOSTNAME": "test.local",
         "CERT_SELF_SIGNED": "1",
+        "CERT_RELOAD_INTERVAL": "1",
     }
 
 
@@ -35,6 +36,22 @@ def env_file(env_vars, request):
 def compose_files(request):
     """Compose files, built from source or for the prebuilt images tagged IMAGE_TAG."""
     return [request.config.rootpath.parent / "compose.yml"]
+
+
+@pytest.fixture(scope="session")
+def certbot_service(compose_files, env_file, process):
+    """Certbot service fixture, with a self-signed dev cert."""
+    image_tag = os.environ.get("IMAGE_TAG")
+    server = ComposeServer(
+        "Ready",
+        env_file=env_file,
+        compose_files=compose_files,
+        build=not image_tag,
+        pull=PullPolicy.MISSING if image_tag else None,
+        process=process,
+    )
+    with server.run("certbot") as service:
+        yield service
 
 
 @pytest.fixture(scope="session")
