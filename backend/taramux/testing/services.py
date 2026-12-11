@@ -38,6 +38,22 @@ def compose_files(request):
 
 
 @pytest.fixture(scope="session")
+def certbot_service(compose_files, env_file, process):
+    """Certbot service fixture, with a self-signed dev cert."""
+    image_tag = os.environ.get("IMAGE_TAG")
+    server = ComposeServer(
+        "Ready",
+        env_file=env_file,
+        compose_files=compose_files,
+        build=not image_tag,
+        pull=PullPolicy.MISSING if image_tag else None,
+        process=process,
+    )
+    with server.run("certbot") as service:
+        yield service
+
+
+@pytest.fixture(scope="session")
 def nginx_service(compose_files, env_file, process):
     """Nginx service fixture."""
     image_tag = os.environ.get("IMAGE_TAG")
