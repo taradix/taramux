@@ -12,12 +12,16 @@ dependencies = []
 [project.optional-dependencies]
 
 test = [
+  "pyhamcrest>=2.1.0,<3.0.0",
   "pytest>=9.0.0,<10.0.0",
   "pytest-xdocker>=0.5.1,<1.0.0",
 ]
 
 check = [
+  "deptry>=0.25.1,<1.0.0",
+  "import-linter>=2.18,<3.0.0",
   "ruff>=0.15.0,<1.0.0",
+  "taramux[test]",
 ]
 
 [project.entry-points."pytest11"]
@@ -29,6 +33,19 @@ Repository = "https://github.com/taradix/taramux"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.deptry]
+exclude = ['\.venv']
+ignore = ["DEP002"]
+
+[tool.importlinter]
+root_package = "taramux"
+
+[[tool.importlinter.contracts]]
+name = "Production code doesn't import taramux.testing"
+type = "forbidden"
+source_modules = ["taramux"]
+forbidden_modules = ["taramux.testing"]
 
 [tool.ruff]
 target-version = "py313"
