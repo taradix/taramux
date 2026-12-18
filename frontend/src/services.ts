@@ -43,6 +43,6 @@ export const services: Service[] = [
   {
     id: "status",
     href: "https://status.taram.ca",
-    code: "https://github.com/taradix/taramonit",
+    code: "https://github.com/taradix/tarapulse",
   },
 ];

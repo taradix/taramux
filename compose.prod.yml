@@ -27,7 +27,7 @@ services:
         ipv4_address: 172.22.7.239
       taramid:
         ipv4_address: 172.22.9.239
-      taramonit:
+      tarapulse:
         ipv4_address: 172.22.5.239
       tarawiki:
         ipv4_address: 172.22.4.239
@@ -60,9 +60,9 @@ networks:
   taramid:
     external: true
     name: taramid_default
-  taramonit:
+  tarapulse:
     external: true
-    name: taramonit_default
+    name: tarapulse_default
   tarawiki:
     external: true
     name: tarawiki_default
