@@ -19,6 +19,7 @@ test = [
 
 check = [
   "deptry>=0.25.1,<1.0.0",
+  "import-linter>=2.18,<3.0.0",
   "ruff>=0.15.0,<1.0.0",
   "taramux[test]",
 ]
@@ -36,6 +37,15 @@ build-backend = "hatchling.build"
 [tool.deptry]
 exclude = ['\.venv']
 ignore = ["DEP002"]
+
+[tool.importlinter]
+root_package = "taramux"
+
+[[tool.importlinter.contracts]]
+name = "Production code doesn't import taramux.testing"
+type = "forbidden"
+source_modules = ["taramux"]
+forbidden_modules = ["taramux.testing"]
 
 [tool.ruff]
 target-version = "py313"
