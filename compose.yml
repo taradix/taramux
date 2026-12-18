@@ -64,7 +64,7 @@ services:
       taramdj:
       tarameteo:
       taramid:
-      taramonit:
+      tarapulse:
       tarawiki:
     restart: always
 
@@ -107,7 +107,7 @@ networks:
   taramdj:
   tarameteo:
   taramid:
-  taramonit:
+  tarapulse:
   tarawiki:
 
 volumes:
