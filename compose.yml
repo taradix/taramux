@@ -58,14 +58,6 @@ services:
       default:
         aliases:
           - taramux-nginx
-      lesjardinsdudore:
-      taralists:
-      taramail:
-      taramdj:
-      tarameteo:
-      taramid:
-      tarapulse:
-      tarawiki:
     restart: always
 
   nginx-exporter:
@@ -101,14 +93,6 @@ services:
 networks:
   default:
     driver: bridge
-  lesjardinsdudore:
-  taralists:
-  taramail:
-  taramdj:
-  tarameteo:
-  taramid:
-  tarapulse:
-  tarawiki:
 
 volumes:
   prometheus-data:
