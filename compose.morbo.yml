@@ -1,13 +1,26 @@
-# morbo's overrides of compose.yml: its nginx config, which serves morbo's
-# probe and forwards taramx's certificate challenge, and the networks of
-# both. The server's .env enables them for every docker compose command,
-# make deploy included:
+# morbo's overrides of compose.yml: bender's services off, its nginx config,
+# which serves morbo's probe and forwards taramx's certificate challenge, and
+# the networks of both. The server's .env enables them for every docker
+# compose command, make deploy included:
 #
 #   COMPOSE_FILE=compose.yml:compose.morbo.yml
 name: taramux
 
 services:
+  dyndns:
+    profiles: [ disabled ]
+
+  frontend:
+    profiles: [ disabled ]
+
+  ipv6nat:
+    profiles: [ disabled ]
+
   nginx:
+    depends_on:
+      frontend:
+        condition: service_started
+        required: false
     volumes:
       - ./nginx/morbo/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/morbo/conf.d/:/etc/nginx/conf.d/:ro

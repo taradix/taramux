@@ -15,7 +15,6 @@ def env_vars():
         "SERVER_HOSTNAME": "test.local",
         "CERT_SELF_SIGNED": "1",
         "CERT_RELOAD_INTERVAL": "1",
-        "COMPOSE_PROFILES": "frontend",
     }
 
 
