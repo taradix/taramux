@@ -1,8 +1,8 @@
-# Production overrides of compose.yml: the project, its fixed network and
+# bender's overrides of compose.yml: the project, its fixed network and
 # the sibling projects' networks. The server's .env enables them for every
 # docker compose command, make deploy included:
 #
-#   COMPOSE_FILE=compose.yml:compose.prod.yml
+#   COMPOSE_FILE=compose.yml:compose.bender.yml
 name: taramux
 
 services:
