@@ -19,13 +19,12 @@ def test_nginx_redirects_http_to_https(nginx_service):
     assert response.headers["location"] == f"https://{nginx_service.ip}/test"
 
 
-def test_nginx_proxies_frontend(nginx_client):
-    """The nginx service should proxy the default server to the frontend."""
+def test_nginx_answers_404_for_its_own_names(nginx_client):
+    """The nginx service should answer 404 on the TLS server for its own names."""
     nginx_client.request("GET", "/")
     response = nginx_client.getresponse()
 
-    assert response.status == 200
-    assert "text/html" in response.headers["content-type"]
+    assert response.status == 404
 
 
 def test_nginx_sets_hsts_with_preload(nginx_client):
