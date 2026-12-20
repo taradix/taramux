@@ -25,17 +25,6 @@ services:
           - taramux-frontend
     restart: always
 
-  ipv6nat:
-    image: robbertkl/ipv6nat:0.4.4
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /lib/modules:/lib/modules:ro
-    network_mode: "host"
-    restart: always
-    privileged: true
-    security_opt:
-      - label=disable
-
   nginx:
     image: nginx:1.31.11-alpine
     depends_on:
