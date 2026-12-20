@@ -4,10 +4,20 @@ import json
 import os
 import time
 
+import pytest
 from pytest_xdocker.docker import docker
 
 
-def test_dyndns(compose_files, env_file, tmp_path):
+@pytest.fixture(scope="module")
+def dyndns_image(compose):
+    """The dyndns image, built from source unless IMAGE_TAG is set."""
+    image_tag = os.environ.get("IMAGE_TAG")
+    if not image_tag:
+        compose.build("dyndns").execute()
+    return f"ghcr.io/taradix/taramux-dyndns:{image_tag or 'dev'}"
+
+
+def test_dyndns(compose, tmp_path):
     """The dyndns service should do nothing when records are up to date."""
     settings = tmp_path / "test-settings.txt"
     settings.write_text(
@@ -24,9 +34,6 @@ def test_dyndns(compose_files, env_file, tmp_path):
         }),
         encoding="ascii",
     )
-    compose = docker.compose().with_env_file(env_file)
-    for file in compose_files:
-        compose = compose.with_file(file)
     run = compose.run("dyndns")
     if not os.environ.get("IMAGE_TAG"):
         run = run.with_build()
@@ -47,3 +54,20 @@ def test_dyndns(compose_files, env_file, tmp_path):
         .execute(capture_output=True, universal_newlines=True)
     )
     assert "Last DNS succesful update" in output.stdout
+
+
+def test_dyndns_creates_empty_settings(dyndns_image, tmp_path):
+    """The dyndns service should create empty settings when there are none."""
+    docker.run(dyndns_image).with_remove().with_volume(tmp_path, "/config").with_command("true").execute()
+
+    assert (tmp_path / "settings.txt").read_text(encoding="ascii").strip() == "{}"
+
+
+def test_dyndns_keeps_existing_settings(dyndns_image, tmp_path):
+    """The dyndns service should leave existing settings untouched."""
+    settings = tmp_path / "settings.txt"
+    settings.write_text('{"test": {}}', encoding="ascii")
+
+    docker.run(dyndns_image).with_remove().with_volume(tmp_path, "/config").with_command("true").execute()
+
+    assert settings.read_text(encoding="ascii") == '{"test": {}}'

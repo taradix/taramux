@@ -6,6 +6,7 @@ from http.client import HTTPSConnection
 
 import pytest
 from pytest_xdocker.compose import ComposeServer, PullPolicy
+from pytest_xdocker.docker import docker
 
 
 @pytest.fixture(scope="session")
@@ -36,6 +37,15 @@ def env_file(env_vars, request):
 def compose_files(request):
     """Compose files, built from source or for the prebuilt images tagged IMAGE_TAG."""
     return [request.config.rootpath.parent / "compose.yml"]
+
+
+@pytest.fixture(scope="session")
+def compose(compose_files, env_file):
+    """Docker compose command with the compose files and environment file."""
+    command = docker.compose().with_env_file(env_file)
+    for file in compose_files:
+        command = command.with_file(file)
+    return command
 
 
 @pytest.fixture(scope="session")
