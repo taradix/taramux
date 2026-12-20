@@ -25,7 +25,8 @@ services:
       - certbot-certs:/etc/letsencrypt:ro
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/conf.d/:/etc/nginx/conf.d/:ro
-      - ./taracert/reload-on-cert-change.sh:/docker-entrypoint.d/50-reload-on-cert-change.sh:ro
+      - ./taracert/nginx/reload-on-cert-change.sh:/docker-entrypoint.d/50-reload-on-cert-change.sh:ro
+      - ./taracert/nginx/security_headers.inc:/etc/nginx/taracert/security_headers.inc:ro
     environment:
       - CERT_RELOAD_INTERVAL=${CERT_RELOAD_INTERVAL:-300}
       - CERT_RELOAD_FILE=${CERT_RELOAD_FILE:-/etc/letsencrypt/live/fullchain.pem}
