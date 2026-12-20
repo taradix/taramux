@@ -9,7 +9,7 @@ services:
     image: ghcr.io/taradix/taramux-dyndns:${IMAGE_TAG:-dev}
     build: dyndns
     volumes:
-      - ./dyndns/settings.txt:/settings.txt
+      - ./dyndns/config:/config
     networks:
       default:
         aliases:

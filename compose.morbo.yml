@@ -7,9 +7,6 @@
 name: taramux
 
 services:
-  dyndns:
-    profiles: [ disabled ]
-
   frontend:
     profiles: [ disabled ]
 
