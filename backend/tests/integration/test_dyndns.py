@@ -8,24 +8,16 @@ import pytest
 from pytest_xdocker.docker import docker
 
 
-def dyndns_compose(compose_files, env_file):
-    """Docker compose with the project's files and environment."""
-    compose = docker.compose().with_env_file(env_file)
-    for file in compose_files:
-        compose = compose.with_file(file)
-    return compose
-
-
 @pytest.fixture(scope="module")
-def dyndns_image(compose_files, env_file):
+def dyndns_image(compose):
     """The dyndns image, built from source unless IMAGE_TAG is set."""
     image_tag = os.environ.get("IMAGE_TAG")
     if not image_tag:
-        dyndns_compose(compose_files, env_file).build("dyndns").execute()
+        compose.build("dyndns").execute()
     return f"ghcr.io/taradix/taramux-dyndns:{image_tag or 'dev'}"
 
 
-def test_dyndns(compose_files, env_file, tmp_path):
+def test_dyndns(compose, tmp_path):
     """The dyndns service should do nothing when records are up to date."""
     settings = tmp_path / "test-settings.txt"
     settings.write_text(
@@ -42,7 +34,7 @@ def test_dyndns(compose_files, env_file, tmp_path):
         }),
         encoding="ascii",
     )
-    run = dyndns_compose(compose_files, env_file).run("dyndns")
+    run = compose.run("dyndns")
     if not os.environ.get("IMAGE_TAG"):
         run = run.with_build()
     output = (
