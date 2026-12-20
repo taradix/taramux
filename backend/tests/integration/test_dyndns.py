@@ -17,9 +17,9 @@ def dyndns_image(compose):
     return f"ghcr.io/taradix/taramux-dyndns:{image_tag or 'dev'}"
 
 
-def test_dyndns(compose, tmp_path):
+def test_dyndns(dyndns_image, tmp_path):
     """The dyndns service should do nothing when records are up to date."""
-    settings = tmp_path / "test-settings.txt"
+    settings = tmp_path / "settings.txt"
     settings.write_text(
         json.dumps({
             "test": {
@@ -34,22 +34,16 @@ def test_dyndns(compose, tmp_path):
         }),
         encoding="ascii",
     )
-    run = compose.run("dyndns")
-    if not os.environ.get("IMAGE_TAG"):
-        run = run.with_build()
     output = (
-        run
+        docker.run(dyndns_image)
         .with_remove()
-        .with_volume(
-            settings,
-            "/test-settings.txt",
-        )
+        .with_volume(tmp_path, "/config")
         .with_command(
             "/usr/local/bin/domain-connect-dyndns",
             "status",
             "--all",
             "--config",
-            "/test-settings.txt",
+            "/config/settings.txt",
         )
         .execute(capture_output=True, universal_newlines=True)
     )
