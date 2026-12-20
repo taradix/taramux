@@ -6,11 +6,6 @@
 name: taramux
 
 services:
-  frontend:
-    networks:
-      default:
-        ipv4_address: ${IPV4_NETWORK:-172.22.1}.240
-
   # Fixed on each backend network so the backends trust exactly this address
   # with the PROXY protocol, in their NGINX_TRUSTED_PROXIES.
   nginx:
@@ -29,6 +24,8 @@ services:
         ipv4_address: 172.22.9.239
       tarapulse:
         ipv4_address: 172.22.5.239
+      taraweb:
+        ipv4_address: 172.22.10.239
       tarawiki:
         ipv4_address: 172.22.4.239
 
@@ -63,6 +60,9 @@ networks:
   tarapulse:
     external: true
     name: tarapulse_default
+  taraweb:
+    external: true
+    name: taraweb_default
   tarawiki:
     external: true
     name: tarawiki_default

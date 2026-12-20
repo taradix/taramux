@@ -16,22 +16,11 @@ services:
           - taramux-dyndns
     restart: always
 
-  frontend:
-    image: ghcr.io/taradix/taramux-frontend:${IMAGE_TAG:-dev}
-    build: frontend
-    networks:
-      default:
-        aliases:
-          - taramux-frontend
-    restart: always
-
   nginx:
     image: nginx:1.31.11-alpine
     depends_on:
       certbot:
         condition: service_healthy
-      frontend:
-        condition: service_started
     volumes:
       - certbot-certs:/etc/letsencrypt:ro
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
