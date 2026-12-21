@@ -31,9 +31,3 @@ of the projects behind it, and a GitHub environment of the same name with the
 ``SSH_HOST``, ``SSH_USER``, ``SSH_PRIVATE_KEY`` and ``SSH_PORT`` secrets. Why
 taramux owns the web ports of its hosts is in `docs/adr/0001-taramux-owns-the-web-ports.rst
 <docs/adr/0001-taramux-owns-the-web-ports.rst>`_.
-
-
-Contributing
-------------
-
-See `how to contribute <https://github.com/taradix/.github/blob/main/docs/CONTRIBUTING.md>`_.
