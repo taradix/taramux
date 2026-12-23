@@ -8,8 +8,9 @@ services:
   dyndns:
     image: ghcr.io/taradix/taramux-dyndns:${IMAGE_TAG:-dev}
     build: dyndns
-    volumes:
-      - ./dyndns/config:/config
+    environment:
+      DYNDNS_RECORDS: ${DYNDNS_RECORDS:-}
+      HETZNER_DNS_TOKEN: ${HETZNER_DNS_TOKEN:-}
     networks:
       default:
         aliases:

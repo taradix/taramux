@@ -1,13 +1,9 @@
-FROM python:3.15.3-alpine AS base
+FROM alpine:3.25
 # Links the ghcr package to the repository.
 LABEL org.opencontainers.image.source=https://github.com/taradix/taramux
 
-RUN apk add --no-cache \
-  cronie
+RUN apk add --no-cache curl
 
-RUN pip install domain-connect-dyndns
+COPY dyndns-update /usr/local/bin/
 
-RUN echo "*/1 * * * * root /usr/bin/flock -n /tmp/ipupdate.lck /usr/local/bin/domain-connect-dyndns update --all --config /config/settings.txt > /proc/1/fd/1 2>/proc/1/fd/2" > /etc/cron.d/domain-connect-dyndns
-
-ENTRYPOINT ["sh", "-c", "test -e /config/settings.txt || echo {} > /config/settings.txt; exec \"$@\"", "sh"]
-CMD ["crond", "-f"]
+CMD ["sh", "-c", "trap 'exit 0' TERM; while :; do dyndns-update; sleep 60 & wait $!; done"]

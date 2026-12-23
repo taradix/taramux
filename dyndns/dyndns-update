@@ -1,0 +1,21 @@
+#!/bin/sh
+# Points the A records in DYNDNS_RECORDS, like "taram.ca:@ taram.ca:www", at
+# the public IPv4 address, through Hetzner's DNS API, when the address changed.
+set -eu
+[ -n "${DYNDNS_RECORDS:-}" ] || exit 0
+api=${HETZNER_API:-https://api.hetzner.cloud/v1}
+state=/tmp/dyndns-ip
+
+ip=$(curl -fsS --max-time 10 "${DYNDNS_IP_URL:-https://api.ipify.org}")
+case $ip in ''|*[!0-9.]*) echo "unexpected address: $ip" >&2; exit 1;; esac
+[ "$ip" != "$(cat "$state" 2>/dev/null)" ] || exit 0
+
+for record in $DYNDNS_RECORDS; do
+  zone=${record%%:*} name=${record#*:}
+  curl -fsS --max-time 10 -o /dev/null -X POST \
+    -H "Authorization: Bearer $HETZNER_DNS_TOKEN" -H "Content-Type: application/json" \
+    -d "{\"records\": [{\"value\": \"$ip\"}]}" \
+    "$api/zones/$zone/rrsets/$name/A/actions/set_records"
+  echo "$name.$zone: $ip"
+done
+echo "$ip" > "$state"
