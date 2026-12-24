@@ -55,6 +55,10 @@ jobs:
         working-directory: backend
         run: make test
 
+      - name: Show service logs
+        if: failure()
+        run: tail -n 40 .xprocess/*/xprocess.log
+
       - name: Push images
         if: github.event_name == 'push'
         uses: taradix/.github/actions/push-images@5ed121c5e156f1236979b95da5c325bda84d14cf # v4
