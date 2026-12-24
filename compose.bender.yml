@@ -6,6 +6,11 @@
 name: taramux
 
 services:
+  dyndns:
+    environment:
+      DYNDNS_RECORDS: >-
+        taram.ca:@ taram.ca:bender taram.ca:chat taram.ca:id taram.ca:lists taram.ca:mail taram.ca:mdj taram.ca:meteo taram.ca:nibbler taram.ca:radar taram.ca:status taram.ca:wiki lesjardinsdudore.ca:@
+
   # Fixed on each backend network so the backends trust exactly this address
   # with the PROXY protocol, in their NGINX_TRUSTED_PROXIES.
   nginx:

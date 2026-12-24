@@ -24,6 +24,9 @@ check = [
   "taramux[test]",
 ]
 
+[project.scripts]
+dyndns = "taramux.dyndns:main"
+
 [project.entry-points."pytest11"]
 taramux-services = "taramux.testing.services"
 
