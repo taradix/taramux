@@ -1,58 +1,52 @@
 """Unit tests for the dyndns module."""
 
 import json
+from unittest.mock import call, create_autospec
 
 import pytest
 
 from taramux.dyndns import HetznerDNS, Updater, parse_records
 
 
-class FakeDNS:
-    """Records the updates, failing the first `fail` of them."""
-
-    def __init__(self, fail=0):
-        self.updates = []
-        self.fail = fail
-
-    def set_a_record(self, zone, name, ip):
-        self.updates.append((zone, name, ip))
-        if self.fail:
-            self.fail -= 1
-            raise OSError("Service unavailable")
+@pytest.fixture
+def dns():
+    """Mock of the Hetzner DNS API, with its signature."""
+    return create_autospec(HetznerDNS, instance=True)
 
 
-def test_updater_updates_each_record():
+def test_updater_updates_each_record(dns):
     """The updater should point each record at the public address."""
-    dns = FakeDNS()
     Updater(dns, [("taram.ca", "@"), ("taram.ca", "www")], lambda: "203.0.113.7").update()
 
-    assert dns.updates == [("taram.ca", "@", "203.0.113.7"), ("taram.ca", "www", "203.0.113.7")]
+    assert dns.set_a_record.call_args_list == [
+        call("taram.ca", "@", "203.0.113.7"),
+        call("taram.ca", "www", "203.0.113.7"),
+    ]
 
 
-def test_updater_skips_unchanged_address():
+def test_updater_skips_unchanged_address(dns):
     """The updater should not update the records again for the same address."""
-    dns = FakeDNS()
     updater = Updater(dns, [("taram.ca", "@")], lambda: "203.0.113.7")
     updater.update()
     updater.update()
 
-    assert len(dns.updates) == 1
+    assert dns.set_a_record.call_count == 1
 
 
-def test_updater_retries_after_failure():
+def test_updater_retries_after_failure(dns):
     """The updater should update the records again after a failed update."""
-    dns = FakeDNS(fail=1)
+    dns.set_a_record.side_effect = [OSError("Service unavailable"), None]
     updater = Updater(dns, [("taram.ca", "@")], lambda: "203.0.113.7")
     with pytest.raises(OSError):
         updater.update()
     updater.update()
 
-    assert len(dns.updates) == 2
+    assert dns.set_a_record.call_count == 2
 
 
-def test_updater_without_records():
+def test_updater_without_records(dns):
     """The updater should not look up the address without records."""
-    Updater(FakeDNS(), [], lambda: pytest.fail("looked up the address")).update()
+    Updater(dns, [], lambda: pytest.fail("looked up the address")).update()
 
 
 def test_parse_records_rejects_missing_name():
