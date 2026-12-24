@@ -1,6 +1,9 @@
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
+  external_labels:
+    cluster: 'mux'
+    replica: '1'
 
 scrape_configs:
   - job_name: 'nginx'
