@@ -1,8 +1,7 @@
-# morbo's overrides of compose.yml: its published ports, its nginx config,
-# which serves morbo's probe and forwards taramx's certificate challenge, and
-# taramx's network. taraprobe joins this project's network instead. The
-# server's .env enables them for every docker compose command, make deploy
-# included:
+# morbo's overrides of compose.yml: its nginx config, which serves morbo's
+# probe and forwards taramx's certificate challenge, and the networks of both.
+# The server's .env enables them for every docker compose command, make
+# deploy included:
 #
 #   COMPOSE_FILE=compose.yml:compose.morbo.yml
 name: taramux
@@ -14,16 +13,25 @@ services:
       - ./nginx/morbo/conf.d/:/etc/nginx/conf.d/:ro
     secrets:
       - probe_htpasswd
-    ports:
-      - '${HTTP_BIND:-}:${HTTP_PORT:-80}:80'
-      - '${HTTPS_BIND:-}:${HTTPS_PORT:-443}:443'
     networks:
       taramx:
+      taraprobe:
+
+  prometheus:
+    networks:
+      # taraprobe federates it from its own network, so taramux, which
+      # deploys last, depends on taraprobe and not the other way around.
+      taraprobe:
+        aliases:
+          - taramux-prometheus
 
 networks:
   taramx:
     external: true
     name: taramx_default
+  taraprobe:
+    external: true
+    name: taraprobe_default
 
 secrets:
   probe_htpasswd:

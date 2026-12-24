@@ -37,6 +37,14 @@ services:
       tarawiki:
         ipv4_address: 172.22.4.239
 
+  prometheus:
+    networks:
+      # taraprobe federates it from its own network, so taramux, which
+      # deploys last, depends on taraprobe and not the other way around.
+      taraprobe:
+        aliases:
+          - taramux-prometheus
+
 networks:
   default:
     driver_opts:
@@ -68,6 +76,9 @@ networks:
   tarapulse:
     external: true
     name: tarapulse_default
+  taraprobe:
+    external: true
+    name: taraprobe_default
   taraweb:
     external: true
     name: taraweb_default
