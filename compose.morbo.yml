@@ -16,6 +16,14 @@ services:
       taramx:
       taraprobe:
 
+  prometheus:
+    networks:
+      # On taraprobe's network, which taramux already needs here: taraprobe
+      # joining taramux's instead would leave neither able to deploy first.
+      taraprobe:
+        aliases:
+          - taramux-prometheus
+
 networks:
   taramx:
     external: true
