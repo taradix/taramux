@@ -1,6 +1,6 @@
-# bender's overrides of compose.yml: the project, its fixed network and
-# the sibling projects' networks. The server's .env enables them for every
-# docker compose command, make deploy included:
+# bender's overrides of compose.yml: the project, its published ports, its
+# fixed network and the sibling projects' networks. The server's .env
+# enables them for every docker compose command, make deploy included:
 #
 #   COMPOSE_FILE=compose.yml:compose.bender.yml
 name: taramux
@@ -14,6 +14,9 @@ services:
   # Fixed on each backend network so the backends trust exactly this address
   # with the PROXY protocol, in their NGINX_TRUSTED_PROXIES.
   nginx:
+    ports:
+      - '${HTTP_BIND:-}:${HTTP_PORT:-80}:80'
+      - '${HTTPS_BIND:-}:${HTTPS_PORT:-443}:443'
     networks:
       lesjardinsdudore:
         ipv4_address: 172.22.3.239
