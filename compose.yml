@@ -19,7 +19,7 @@ services:
     restart: always
 
   nginx:
-    image: nginx:1.31.11-alpine
+    image: nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
     depends_on:
       certbot:
         condition: service_healthy
@@ -39,7 +39,7 @@ services:
     restart: always
 
   nginx-exporter:
-    image: nginx/nginx-prometheus-exporter:1.5.5
+    image: nginx/nginx-prometheus-exporter:1.5.5@sha256:11200f6b6b38eafa02976ef5b9685ed55e295c4352aa023e404614d37ffb6f90
     depends_on:
       nginx:
         condition: service_started
@@ -52,7 +52,7 @@ services:
     restart: always
 
   prometheus:
-    image: prom/prometheus:v3.17.0
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
