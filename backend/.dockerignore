@@ -1,5 +1,5 @@
 *
-!*.rst
+!*.md
 !pyproject.toml
 !uv.lock
 !taramux
